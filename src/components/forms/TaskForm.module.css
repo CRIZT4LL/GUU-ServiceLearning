@@ -1,0 +1,105 @@
+.form {
+  --form-field-background: #f5f5f5;
+
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+}
+
+.group {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.group legend {
+  padding: 0;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.28;
+}
+
+.options {
+  display: grid;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 18px;
+  padding-block: 2px;
+  font-size: 12px;
+  line-height: 1.28;
+  cursor: pointer;
+}
+
+.option input {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  margin: 2px 0 0;
+  accent-color: var(--color-purple, #5524bb);
+}
+
+.option input:focus-visible {
+  outline: 2px solid var(--color-purple, #5524bb);
+  outline-offset: 2px;
+}
+
+.option input[aria-invalid='true'] {
+  outline: 1px solid #9c2525;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.28;
+}
+
+.hint {
+  color: #565656;
+  font-size: 11px;
+}
+
+.error {
+  color: #9c2525;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .option {
+    gap: 8px;
+    min-height: 32px;
+    padding-block: 4px;
+    font-size: 13px;
+  }
+
+  .option input {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+    margin: 0;
+  }
+
+  .hint {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 374px) {
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

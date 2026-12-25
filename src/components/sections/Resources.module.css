@@ -1,0 +1,116 @@
+.resources {
+  padding: clamp(64px, 10.67vw, 128px) var(--gutter) clamp(72px, 12vw, 144px);
+  background: var(--gradient-gray);
+}
+
+.title {
+  font-size: var(--size-title);
+  letter-spacing: var(--letter-title);
+  line-height: var(--leading-title);
+}
+
+.lead {
+  max-inline-size: 560px;
+  margin-block-start: clamp(20px, 3.34vw, 40px);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-cards);
+  margin-block-start: clamp(30px, 6.15vw, 74px);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 206px;
+  block-size: 100%;
+  overflow: clip;
+  padding: 20px;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.cards li:nth-child(2) .card::before,
+.cards li:nth-child(4) .card::before {
+  position: absolute;
+  z-index: -1;
+  inline-size: 334px;
+  aspect-ratio: 1;
+  border: 40px solid var(--color-gray);
+  border-radius: 50%;
+  pointer-events: none;
+  content: '';
+}
+
+.cards li:nth-child(2) .card::before {
+  inset-block-start: -228px;
+  inset-inline-start: -101px;
+}
+
+.cards li:nth-child(4) .card::before {
+  inset-block-start: 31%;
+  inset-inline-start: -29px;
+}
+
+.link {
+  text-decoration: none;
+  transition: background-color var(--duration-ui) ease;
+}
+
+.link:active {
+  background: var(--color-gray-deep);
+}
+
+.arrow {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-end: 8px;
+  background: url('/icons/header/external-arrow.svg') center / contain no-repeat;
+  filter: brightness(0);
+}
+
+.cardTitle {
+  max-inline-size: 225px;
+  margin-block-start: auto;
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, 1.34vw, 16px);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.status {
+  margin-block-end: 16px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+@media (hover: hover) {
+  .link:hover:not(:active) {
+    background: var(--color-gray);
+  }
+}
+
+@media (max-width: 899px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: 28px;
+  }
+}
+
+@media (max-width: 519px) {
+  .card {
+    min-block-size: 154px;
+    padding: 14px;
+  }
+
+  .lead {
+    margin-block-start: 16px;
+  }
+}

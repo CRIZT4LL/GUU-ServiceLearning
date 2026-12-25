@@ -1,0 +1,147 @@
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(490px, 50vw, 600px);
+  overflow: hidden;
+  padding: clamp(28px, 3.35vw, 40px) var(--gutter);
+  color: var(--color-white);
+  background: #afa2c2;
+}
+
+.banner > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0 auto auto -19.5%;
+  width: 131.5%;
+  max-width: none;
+  height: auto;
+}
+
+.banner::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 98% 0%, #7a36cd72, transparent 70%),
+    linear-gradient(180deg, #5c289b62, #21063827 43%, #18082698);
+  content: '';
+}
+
+.bannerText {
+  max-width: 1050px;
+  font-size: var(--size-subtitle);
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+  text-wrap: pretty;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 225px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  padding: clamp(22px, 3.35vw, 40px);
+  background: #f6f6f6;
+}
+
+.card[data-palette='purple'] {
+  background: #6402cb;
+  color: var(--color-white);
+}
+.card[data-palette='light-purple'] {
+  background: #893fd7;
+  color: var(--color-white);
+}
+.card[data-palette='orange'] {
+  background: #ff5d00;
+  color: var(--color-white);
+}
+.card[data-palette='gray'] {
+  background: #efefef;
+}
+.card h3 {
+  font-size: var(--size-card-title);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.card p {
+  font-size: 16px;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.card[data-palette='orange'] p {
+  text-shadow: 0 1px 2px #8b3200;
+}
+.ornament {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+}
+.card[data-palette='gray'] .ornament {
+  right: auto;
+  left: 0;
+}
+
+.note {
+  padding: 20px var(--gutter) 0;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+.note::before {
+  display: block;
+  width: 40px;
+  margin-bottom: 8px;
+  border-top: 1px solid var(--color-line);
+  content: '';
+}
+
+@media (max-width: 767px) {
+  .banner {
+    min-height: 0;
+    padding-bottom: max(180px, 47vw);
+  }
+  .banner > img {
+    inset: auto auto 0 -12%;
+    width: 124%;
+  }
+  .banner::after {
+    background: linear-gradient(180deg, #694295 0%, #7c569a 39%, #7c569a46 71%, #25123777);
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    min-height: 182px;
+    padding: 18px;
+  }
+  .card p {
+    font-size: 14px;
+    line-height: 1.15;
+  }
+}

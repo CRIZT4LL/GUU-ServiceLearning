@@ -1,0 +1,62 @@
+.contact {
+  color: var(--color-ink, #171717);
+  background: linear-gradient(117deg, #f8f8f8 0%, #ececec 100%);
+}
+
+.layout {
+  box-sizing: border-box;
+  display: grid;
+  max-width: 1200px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 40px;
+  margin-inline: auto;
+}
+
+.copy {
+  min-width: 0;
+  padding-right: 20px;
+}
+
+.heading {
+  max-width: 390px;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+}
+
+.copy p {
+  max-width: 390px;
+  margin: 40px 0 0;
+  font-size: 13px;
+  line-height: 1.28;
+}
+
+.form {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px 20px;
+  }
+
+  .copy {
+    padding-right: 0;
+  }
+
+  .heading {
+    font-size: clamp(32px, 7vw, 40px);
+  }
+
+  .copy p {
+    margin-top: 12px;
+  }
+}

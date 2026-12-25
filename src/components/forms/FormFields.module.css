@@ -1,0 +1,274 @@
+.visuallyHidden,
+.mobileLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.required {
+  color: var(--color-orange, #b4411e);
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 15px;
+  color: var(--color-ink, #171717);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.28;
+  background: var(--form-field-background, #fff);
+  border: 1px solid transparent;
+  border-radius: 0;
+}
+
+.input::placeholder {
+  color: #5e5e5e;
+  opacity: 1;
+}
+
+.textarea {
+  display: block;
+  min-height: 76px;
+  resize: vertical;
+}
+
+.input[aria-invalid='true'] {
+  border-color: #9c2525;
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+.error {
+  color: #9c2525;
+  font-size: 13px;
+  line-height: 1.28;
+}
+
+.files {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.fileControl {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.fileLabel {
+  display: inline-flex;
+  min-height: 16px;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.28;
+  cursor: pointer;
+}
+
+.fileMark {
+  flex: none;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.fileList {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  overflow-wrap: anywhere;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 8px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.removeFile {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 13px;
+  color: var(--color-ink, #171717);
+  font-size: 10px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.consent input {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  margin: 0;
+  accent-color: var(--color-purple, #5524bb);
+}
+
+.consent input[aria-invalid='true'] {
+  outline: 1px solid #9c2525;
+}
+
+.consentDocuments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+
+.submit {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  color: var(--color-ink, #171717);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.submit:hover {
+  color: #fff;
+  background: var(--color-ink, #171717);
+}
+
+.submit:active {
+  color: #fff;
+  background: var(--color-purple, #5524bb);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.outline {
+  border-color: currentColor;
+}
+
+.arrow {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  background: currentColor;
+  mask: url('/icons/header/external-arrow.svg') center / contain no-repeat;
+}
+
+.fileControl:focus-within .fileLabel,
+.input:focus-visible,
+.removeFile:focus-visible,
+.submit:focus-visible {
+  outline: 2px solid var(--color-purple, #5524bb);
+  outline-offset: 2px;
+}
+
+.fileLabel:hover,
+.removeFile:hover {
+  color: var(--color-purple, #5524bb);
+}
+
+.notice {
+  color: var(--color-ink, #171717);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.notice:empty {
+  position: absolute;
+}
+
+@media (max-width: 767px) {
+  .mobileLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: normal;
+    clip-path: none;
+  }
+
+  .input[data-placeholder-label='true']::placeholder {
+    color: transparent;
+  }
+
+  .input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .fileLabel,
+  .submit {
+    min-height: 44px;
+  }
+
+  .fileLabel,
+  .consent {
+    font-size: 13px;
+  }
+
+  .consent {
+    gap: 8px;
+    min-height: 24px;
+  }
+
+  .consent input {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+  }
+}

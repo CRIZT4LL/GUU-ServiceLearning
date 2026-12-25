@@ -1,0 +1,195 @@
+.hero {
+  --hero-overlay:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgb(90 15 194 / 45%),
+      rgb(70 37 120 / 15%) 69%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, rgb(79 45 132 / 26%), rgb(28 9 44 / 26%) 45%, rgb(12 3 27 / 75%));
+
+  position: relative;
+  isolation: isolate;
+  inline-size: min(100%, var(--site-width, 75rem));
+  min-block-size: 43.75rem;
+  margin-inline: auto;
+  overflow: hidden;
+  background: #230061;
+  color: #fff;
+}
+
+.photo,
+.hero::before {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.photo {
+  z-index: -2;
+  inset-inline-start: -5%;
+  inline-size: 126%;
+  max-inline-size: none;
+  block-size: 126%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.hero::before {
+  z-index: -1;
+  background: var(--hero-overlay);
+  content: '';
+}
+
+.content {
+  padding: 14.25rem var(--page-gutter, 2.5rem) 4rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.96;
+  text-shadow: 0 1px 12px rgb(22 11 42 / 30%);
+}
+
+.title span {
+  display: block;
+}
+
+.lead {
+  max-inline-size: 21.875rem;
+  margin: 1.875rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 2.1875rem;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-block-size: 2.5rem;
+  max-inline-size: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.primary {
+  inline-size: 9.9375rem;
+  background: #fff;
+  color: #121212;
+}
+
+.primary img {
+  filter: brightness(0);
+}
+
+.secondary {
+  inline-size: 10.6875rem;
+  background: transparent;
+  color: #fff;
+}
+
+.action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.primary:active {
+  background: #e2d5f7;
+}
+
+.secondary:active {
+  background: rgb(255 255 255 / 85%);
+  color: #121212;
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:active) {
+    background: #f0e8ff;
+  }
+
+  .secondary:hover:not(:active) {
+    background: #fff;
+    color: #121212;
+  }
+}
+
+@media (max-width: 56.25rem) {
+  .hero {
+    min-block-size: 37.5rem;
+  }
+
+  .content {
+    padding: clamp(10rem, 21vw, 14.25rem) clamp(1rem, 3.4vw, 2.5rem) 3rem;
+  }
+
+  .action {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (max-width: 35rem) {
+  .hero {
+    --hero-overlay:
+      radial-gradient(ellipse at 20% 45%, rgb(35 0 97 / 66%), rgb(35 0 97 / 16%) 100%),
+      linear-gradient(180deg, rgb(0 0 0 / 77%), rgb(0 0 0 / 47%) 58%, rgb(0 0 0 / 68%));
+
+    min-block-size: 36.25rem;
+  }
+
+  .photo {
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-position: 54% top;
+  }
+
+  .title {
+    max-inline-size: 30rem;
+    font-size: clamp(2.125rem, 9.4vw, 3.125rem);
+    line-height: 1;
+  }
+
+  .title span {
+    display: inline;
+  }
+
+  .lead {
+    margin-block-start: 1.5rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .actions {
+    margin-block-start: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
+}
