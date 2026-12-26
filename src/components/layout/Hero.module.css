@@ -10,9 +10,7 @@
 
   position: relative;
   isolation: isolate;
-  inline-size: min(100%, var(--site-width, 75rem));
   min-block-size: 43.75rem;
-  margin-inline: auto;
   overflow: hidden;
   background: #230061;
   color: #fff;
@@ -43,6 +41,8 @@
 }
 
 .content {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
   padding: 14.25rem var(--page-gutter, 2.5rem) 4rem;
 }
 
@@ -134,6 +134,12 @@
   .secondary:hover:not(:active) {
     background: #fff;
     color: #121212;
+  }
+}
+
+@media (width > 1200px) {
+  .photo {
+    object-position: center 10%;
   }
 }
 

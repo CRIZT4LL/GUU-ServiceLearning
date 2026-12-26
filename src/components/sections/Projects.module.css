@@ -1,11 +1,10 @@
 .section {
-  --project-content-padding: var(--gutter, 2.5rem);
+  --project-content-padding: var(--inner-gutter, 2.5rem);
   --project-divider: rgb(0 0 0 / 19%);
   --project-accent: var(--color-purple, #5a0fc2);
 
-  inline-size: min(100%, var(--site-width, 75rem));
-  margin-inline: auto;
   padding-block: clamp(3.75rem, 8vw, 6.25rem);
+  padding-inline: var(--content-inset);
   background: #fff;
   color: var(--color-ink, #171717);
 }

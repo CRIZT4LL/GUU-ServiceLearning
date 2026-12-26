@@ -3,6 +3,7 @@ import {
   ConsentField,
   emailField,
   FileField,
+  FormControls,
   FormField,
   FormNotice,
   FormSubmit,
@@ -23,9 +24,12 @@ const fields: FieldDefinition[] = [
 ]
 
 export function ContactForm() {
-  const { errors, notice, clearFieldError, handleSubmit } = useClientForm((data) =>
-    validateFeedbackDraft(readFeedbackDraft(data)),
-  )
+  const { errors, notice, pending, clearFieldError, handleSubmit } = useClientForm({
+    endpoint: '/api/v1/feedback',
+    readDraft: readFeedbackDraft,
+    validate: validateFeedbackDraft,
+    successNotice: 'Ваше обращение сохранено.',
+  })
 
   return (
     <section aria-labelledby="contact-title" className={styles.contact} id="contacts">
@@ -42,17 +46,19 @@ export function ContactForm() {
           noValidate
           onSubmit={handleSubmit}
         >
-          {fields.map((field) => (
-            <FormField
-              error={errors[field.name]}
-              field={field}
-              key={field.name}
-              onChange={() => clearFieldError(field.name)}
-            />
-          ))}
-          <FileField onChange={() => clearFieldError('attachments')} />
-          <ConsentField error={errors.consent} onChange={() => clearFieldError('consent')} />
-          <FormSubmit label="Оставить обращение" />
+          <FormControls pending={pending}>
+            {fields.map((field) => (
+              <FormField
+                error={errors[field.name]}
+                field={field}
+                key={field.name}
+                onChange={() => clearFieldError(field.name)}
+              />
+            ))}
+            <FileField error={errors.attachments} onChange={() => clearFieldError('attachments')} />
+            <ConsentField error={errors.consent} onChange={() => clearFieldError('consent')} />
+            <FormSubmit label="Оставить обращение" />
+          </FormControls>
           <FormNotice notice={notice} />
         </form>
       </div>

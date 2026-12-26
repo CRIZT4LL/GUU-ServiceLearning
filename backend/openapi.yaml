@@ -1,0 +1,738 @@
+openapi: 3.1.0
+info:
+  title: API программы «Обучение служением» в ГУУ
+  version: 1.1.0
+  description: Локальный прототип API для синтетических обращений и заявок.
+servers:
+  - url: http://127.0.0.1:3001
+paths:
+  /api/v1/health:
+    get:
+      operationId: checkHealth
+      summary: Проверить доступность API и схемы PostgreSQL
+      responses:
+        '200':
+          description: Таблица заявок доступна для чтения
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/feedback:
+    post:
+      operationId: createFeedback
+      summary: Сохранить обращение
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: string
+                  contentMediaType: application/json
+                  contentSchema:
+                    $ref: '#/components/schemas/Feedback'
+                  description: Текстовая часть с одним JSON-объектом без имени файла.
+                attachments:
+                  $ref: '#/components/schemas/Attachments'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/task-applications:
+    post:
+      operationId: createTaskApplication
+      summary: Сохранить заявку на реализацию социальной задачи
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: string
+                  contentMediaType: application/json
+                  contentSchema:
+                    $ref: '#/components/schemas/TaskApplication'
+                  description: Текстовая часть с одним JSON-объектом без имени файла.
+                attachments:
+                  $ref: '#/components/schemas/Attachments'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMedia'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/login:
+    post:
+      operationId: adminLogin
+      summary: Войти в административную панель
+      description: Требуется разрешённый Origin и заголовок X-Admin-Request. Браузер сохраняет сессионную cookie из ответа.
+      parameters:
+        - in: header
+          name: X-Admin-Request
+          required: true
+          schema: { type: string, const: '1' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, maxLength: 64 }
+                password: { type: string, format: password, maxLength: 128 }
+      responses:
+        '200':
+          description: Создана ограниченная по времени серверная сессия
+          headers:
+            Set-Cookie:
+              description: HttpOnly SameSite=Strict cookie для административного API. Secure включён по умолчанию.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSession'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/AdminExpectedJson'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/session:
+    get:
+      operationId: getAdminSession
+      summary: Проверить текущую сессию сотрудника
+      security: [{ AdminCookie: [] }]
+      responses:
+        '200':
+          description: Активная сессия
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSession'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/logout:
+    post:
+      operationId: adminLogout
+      summary: Завершить сессию сотрудника
+      security: [{ AdminCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AdminCsrf'
+      responses:
+        '204':
+          description: Сессия удалена из базы. Cookie очищена.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/stats:
+    get:
+      operationId: getAdminStats
+      summary: Получить общий обзор
+      security: [{ AdminCookie: [] }]
+      responses:
+        '200':
+          description: Количество записей по типам и рабочим статусам
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [taskApplications, feedback, new, inProgress, processed]
+                properties:
+                  taskApplications: { type: integer, minimum: 0 }
+                  feedback: { type: integer, minimum: 0 }
+                  new: { type: integer, minimum: 0 }
+                  inProgress: { type: integer, minimum: 0 }
+                  processed: { type: integer, minimum: 0 }
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/submissions:
+    get:
+      operationId: listAdminSubmissions
+      summary: Найти заявки и обращения
+      security: [{ AdminCookie: [] }]
+      parameters:
+        - in: query
+          name: kind
+          schema:
+            $ref: '#/components/schemas/SubmissionKind'
+        - in: query
+          name: status
+          schema:
+            $ref: '#/components/schemas/SubmissionStatus'
+        - in: query
+          name: q
+          description: Поиск подстроки без учёта регистра по ID, организации, ФИО, телефону, почте или названию проекта.
+          schema: { type: string, maxLength: 200 }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [newest, oldest], default: newest }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Страница списка и общее количество найденных записей
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, pageSize]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminSubmissionSummary'
+                  total: { type: integer, minimum: 0 }
+                  page: { type: integer, minimum: 1 }
+                  pageSize: { type: integer, minimum: 1, maximum: 100 }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/submissions/{id}:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    get:
+      operationId: getAdminSubmission
+      summary: Открыть полную запись
+      security: [{ AdminCookie: [] }]
+      responses:
+        '200':
+          description: Поля формы, согласие и метаданные вложений
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSubmissionDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '404':
+          $ref: '#/components/responses/AdminNotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/submissions/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    patch:
+      operationId: setAdminSubmissionStatus
+      summary: Изменить статус записи
+      description: Новый статус и запись истории сохраняются в одной транзакции. Повтор текущего статуса не добавляет событие.
+      security: [{ AdminCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AdminCsrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminStatusUpdate'
+      responses:
+        '200':
+          description: Текущий статус
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStatusUpdate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/AdminForbidden'
+        '404':
+          $ref: '#/components/responses/AdminNotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/submissions/{id}/history:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    get:
+      operationId: getAdminSubmissionHistory
+      summary: Получить историю изменений статуса
+      security: [{ AdminCookie: [] }]
+      responses:
+        '200':
+          description: Изменения статусов, начиная с последних
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminHistoryItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '404':
+          $ref: '#/components/responses/AdminNotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/submissions/{id}/attachments/{attachmentId}:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+      - in: path
+        name: attachmentId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: downloadAdminAttachment
+      summary: Скачать вложение конкретной записи
+      security: [{ AdminCookie: [] }]
+      responses:
+        '200':
+          description: Содержимое файла для скачивания
+          headers:
+            Content-Disposition:
+              description: Тип attachment и безопасное имя файла
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '404':
+          $ref: '#/components/responses/AdminNotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    AdminCookie:
+      type: apiKey
+      in: cookie
+      name: guu_admin_session
+      description: Непрозрачный идентификатор серверной сессии из ответа на вход.
+  parameters:
+    AdminCsrf:
+      in: header
+      name: X-CSRF-Token
+      required: true
+      schema: { type: string }
+      description: Токен текущей сессии. Сервер также сверяет Origin.
+    SubmissionId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    SubmissionKind:
+      type: string
+      enum: [feedback, task_application]
+    SubmissionStatus:
+      type: string
+      enum: [new, in_progress, processed, archived]
+    AdminUser:
+      type: object
+      required: [id, username]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+    AdminSession:
+      type: object
+      required: [user, csrfToken, expiresAt]
+      properties:
+        user:
+          $ref: '#/components/schemas/AdminUser'
+        csrfToken: { type: string }
+        expiresAt: { type: string, format: date-time }
+    AdminStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/SubmissionStatus'
+    AdminSubmissionSummary:
+      type: object
+      required: [id, kind, status, organization, name, email, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        kind:
+          $ref: '#/components/schemas/SubmissionKind'
+        status:
+          $ref: '#/components/schemas/SubmissionStatus'
+        organization: { type: string }
+        name: { type: string }
+        email: { type: string }
+        createdAt: { type: string, format: date-time }
+    AdminSubmissionDetail:
+      type: object
+      required: [id, kind, status, createdAt, fields, attachments, consent]
+      properties:
+        id: { type: string, format: uuid }
+        kind:
+          $ref: '#/components/schemas/SubmissionKind'
+        status:
+          $ref: '#/components/schemas/SubmissionStatus'
+        createdAt: { type: string, format: date-time }
+        fields:
+          type: object
+          description: Значения одноимённых полей соответствующей публичной формы. Согласие и вложения передаются отдельно.
+          required: [organization, name, phone, email]
+          properties:
+            organization: { type: string }
+            name: { type: string }
+            phone: { type: string }
+            email: { type: string }
+            message: { type: string }
+            source: { type: string, enum: [dobro, department-partner, department] }
+            department: { type: string }
+            projectName: { type: string }
+            projectDescription: { type: string }
+            projectUrl: { type: [string, 'null'] }
+            audience: { type: string }
+            beneficiaryCount: { type: integer, minimum: 0 }
+            mechanism: { type: string }
+            deliverable: { type: string }
+            skills: { type: string }
+            disciplines: { type: string }
+            startDate:
+              $ref: '#/components/schemas/CalendarDate'
+            endDate:
+              $ref: '#/components/schemas/CalendarDate'
+            surname: { type: string }
+            patronymic: { type: [string, 'null'] }
+            noPatronymic: { type: boolean }
+            extraInfo: { type: string }
+        attachments:
+          type: array
+          items:
+            type: object
+            required: [id, originalName, mediaType, sizeBytes]
+            properties:
+              id: { type: string, format: uuid }
+              originalName: { type: string }
+              mediaType: { type: string }
+              sizeBytes: { type: integer, minimum: 1 }
+        consent:
+          type: object
+          required: [accepted, acceptedAt, noticeVersion]
+          properties:
+            accepted: { type: boolean }
+            acceptedAt: { type: string, format: date-time }
+            noticeVersion: { type: string }
+    AdminHistoryItem:
+      type: object
+      required: [id, previousStatus, status, changedAt, actor]
+      properties:
+        id: { type: string, pattern: '^[0-9]+$' }
+        previousStatus:
+          $ref: '#/components/schemas/SubmissionStatus'
+        status:
+          $ref: '#/components/schemas/SubmissionStatus'
+        changedAt: { type: string, format: date-time }
+        actor:
+          $ref: '#/components/schemas/AdminUser'
+    NonBlankText:
+      type: string
+      minLength: 1
+      description: Значение должно содержать текст после удаления внешних пробелов.
+    Contact:
+      type: object
+      required: [organization, name, phone, email, consent]
+      properties:
+        organization:
+          $ref: '#/components/schemas/NonBlankText'
+        name:
+          $ref: '#/components/schemas/NonBlankText'
+        phone:
+          type: string
+          description: От 7 до 15 цифр, допустимы ведущий плюс, пробелы, скобки, дефис и точка.
+          examples: ['+7 (000) 000-00-00']
+        email:
+          type: string
+          format: email
+          examples: [sample@example.test]
+        consent:
+          type: boolean
+          const: true
+    Feedback:
+      allOf:
+        - $ref: '#/components/schemas/Contact'
+        - type: object
+          required: [message]
+          properties:
+            message:
+              $ref: '#/components/schemas/NonBlankText'
+    CalendarDate:
+      type: string
+      description: Календарная дата без часового пояса с числовым годом.
+      pattern: '^\d{4,}-\d{2}-\d{2}$'
+    TaskApplication:
+      allOf:
+        - $ref: '#/components/schemas/Contact'
+        - type: object
+          description: Даты относятся к одному семестру одного года. Границы 9 февраля – 25 мая и 25 сентября – 5 декабря включаются. Окончание не раньше начала.
+          required:
+            - source
+            - department
+            - projectName
+            - projectDescription
+            - audience
+            - beneficiaryCount
+            - mechanism
+            - deliverable
+            - skills
+            - disciplines
+            - startDate
+            - endDate
+            - surname
+            - noPatronymic
+            - extraInfo
+          properties:
+            source:
+              type: string
+              enum: [dobro, department-partner, department]
+            department:
+              $ref: '#/components/schemas/NonBlankText'
+            projectName:
+              $ref: '#/components/schemas/NonBlankText'
+            projectDescription:
+              $ref: '#/components/schemas/NonBlankText'
+            projectUrl:
+              type: string
+              description: Полный HTTP(S)-адрес. Обязателен для dobro, иначе допускается пустая строка.
+            audience:
+              $ref: '#/components/schemas/NonBlankText'
+            beneficiaryCount:
+              type: integer
+              minimum: 0
+              maximum: 9007199254740991
+            mechanism:
+              $ref: '#/components/schemas/NonBlankText'
+            deliverable:
+              $ref: '#/components/schemas/NonBlankText'
+            skills:
+              $ref: '#/components/schemas/NonBlankText'
+            disciplines:
+              $ref: '#/components/schemas/NonBlankText'
+            startDate:
+              $ref: '#/components/schemas/CalendarDate'
+            endDate:
+              $ref: '#/components/schemas/CalendarDate'
+            surname:
+              $ref: '#/components/schemas/NonBlankText'
+            patronymic:
+              type: [string, 'null']
+              description: Обязательно при noPatronymic false. Для true допускается null или отсутствие поля.
+            noPatronymic:
+              type: boolean
+            extraInfo:
+              $ref: '#/components/schemas/NonBlankText'
+          allOf:
+            - if:
+                properties:
+                  source:
+                    const: dobro
+              then:
+                required: [projectUrl]
+                properties:
+                  projectUrl:
+                    type: string
+                    minLength: 1
+            - if:
+                properties:
+                  noPatronymic:
+                    const: true
+              then:
+                properties:
+                  patronymic:
+                    type: 'null'
+              else:
+                required: [patronymic]
+                properties:
+                  patronymic:
+                    $ref: '#/components/schemas/NonBlankText'
+    Attachments:
+      type: array
+      description: Повторяющиеся части attachments. По умолчанию до трёх файлов PDF, PNG или JPEG размером до 5 МиБ каждый.
+      items:
+        type: string
+        format: binary
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: string
+  responses:
+    AdminUnauthorized:
+      description: Недействительная сессия или неверные учётные данные
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    AdminForbidden:
+      description: Запрос не прошёл проверку Origin или CSRF
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    AdminNotFound:
+      description: Запись или её вложение отсутствует
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    AdminExpectedJson:
+      description: Требуется application/json
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Created:
+      description: Данные зафиксированы в PostgreSQL
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id]
+            properties:
+              id:
+                type: string
+                format: uuid
+    BadRequest:
+      description: Некорректный multipart, состав частей или JSON
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Источник запроса отсутствует в списке разрешённых
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooLarge:
+      description: Превышен лимит запроса, числа файлов или размера части
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnsupportedMedia:
+      description: Требуется multipart/form-data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationFailed:
+      description: Поля или файлы не прошли проверку
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_ERROR
+            message: Проверьте поля формы.
+            fieldErrors:
+              consent: Подтвердите согласие на обработку персональных данных.
+    RateLimited:
+      description: Превышена частота запросов
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Через сколько секунд можно повторить запрос.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Внутренняя ошибка без диагностических деталей
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unavailable:
+      description: Схема PostgreSQL недоступна или транзакцию не удалось завершить
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

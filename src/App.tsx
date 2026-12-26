@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Admin } from './admin/Admin'
 import { ContactForm } from './components/forms/ContactForm'
 import { Contacts } from './components/layout/Contacts'
 import { Header } from './components/layout/Header'
@@ -49,7 +50,11 @@ function RouteEffects() {
       '/': siteTitle,
       '/predlozhit-zadachu': `Предложить задачу — ${siteTitle}`,
     }
-    document.title = titles[pathname] ?? `Страница не найдена — ${siteTitle}`
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      document.title = `Панель администратора — ${siteTitle}`
+    } else {
+      document.title = titles[pathname] ?? `Страница не найдена — ${siteTitle}`
+    }
   }, [pathname])
 
   return null
@@ -120,6 +125,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/predlozhit-zadachu" element={<Task />} />
+        <Route path="/admin/*" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

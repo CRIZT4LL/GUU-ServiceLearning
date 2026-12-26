@@ -21,6 +21,8 @@
 .benefitGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
 }
 
 .benefit {

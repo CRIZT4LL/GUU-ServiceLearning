@@ -15,11 +15,13 @@
 
 .logos {
   display: flex;
+  max-inline-size: var(--content-width);
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--gutter);
+  scroll-padding-inline: var(--inner-gutter);
   margin-top: clamp(34px, 6vw, 76px);
-  padding: 0 var(--gutter);
+  margin-inline: auto;
+  padding: 0 var(--inner-gutter);
   border-block: 1px solid #969696;
   list-style: none;
 }

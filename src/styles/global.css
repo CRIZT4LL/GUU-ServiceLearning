@@ -23,8 +23,10 @@
   --gradient-purple:
     radial-gradient(ellipse at 9% 0%, #924bd1 0%, transparent 58%),
     linear-gradient(151deg, #5921a8 0%, #5b0ea8 40%, #27053e 100%);
-  --site-width: 1200px;
-  --gutter: clamp(20px, 3.35vw, 40px);
+  --content-width: 1200px;
+  --content-inset: max(0px, (100% - var(--content-width)) / 2);
+  --inner-gutter: clamp(20px, 3.35vw, 40px);
+  --gutter: calc(var(--inner-gutter) + var(--content-inset));
   --section-top: clamp(72px, 10.67vw, 128px);
   --section-space: clamp(72px, 11vw, 144px);
   --gap-cards: 8px;
@@ -108,8 +110,6 @@ address {
 
 .site {
   position: relative;
-  width: min(100%, var(--site-width));
-  margin-inline: auto;
 }
 
 .skip-link {

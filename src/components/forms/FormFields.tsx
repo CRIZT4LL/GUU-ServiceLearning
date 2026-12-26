@@ -1,5 +1,5 @@
-import { useId, useRef, useState } from 'react'
-import type { ChangeEvent } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import { legalDocuments } from '../../data/documents'
 import type { FormAttachment } from './formModel'
 import styles from './FormFields.module.css'
@@ -106,13 +106,27 @@ export function RequiredMark() {
 
 interface FileFieldProps {
   label?: string
+  error?: string
   onChange: () => void
 }
 
-export function FileField({ label = 'Прикрепить файлы', onChange }: FileFieldProps) {
+export function FileField({ label = 'Прикрепить файлы', error, onChange }: FileFieldProps) {
   const id = useId()
+  const errorId = `${id}-error`
   const inputRef = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<FormAttachment[]>([])
+
+  useEffect(() => {
+    const form = inputRef.current?.form
+    if (!form) return
+
+    function clearFiles() {
+      setFiles([])
+    }
+
+    form.addEventListener('reset', clearFiles)
+    return () => form.removeEventListener('reset', clearFiles)
+  }, [])
 
   function selectFiles(event: ChangeEvent<HTMLInputElement>) {
     const selection = Array.from(event.currentTarget.files ?? [])
@@ -137,6 +151,8 @@ export function FileField({ label = 'Прикрепить файлы', onChange 
     <div className={styles.files}>
       <div className={styles.fileControl}>
         <input
+          aria-describedby={error ? errorId : undefined}
+          aria-invalid={error ? true : undefined}
           className={styles.visuallyHidden}
           id={id}
           multiple
@@ -168,6 +184,11 @@ export function FileField({ label = 'Прикрепить файлы', onChange 
             </li>
           ))}
         </ul>
+      )}
+      {error && (
+        <span className={styles.error} id={errorId}>
+          {error}
+        </span>
       )}
     </div>
   )
@@ -245,5 +266,13 @@ export function FormNotice({ notice }: { notice: string }) {
     <div className={styles.notice} role="status" aria-live="polite">
       {notice}
     </div>
+  )
+}
+
+export function FormControls({ pending, children }: { pending: boolean; children: ReactNode }) {
+  return (
+    <fieldset aria-busy={pending} className={styles.controls} disabled={pending}>
+      {children}
+    </fieldset>
   )
 }

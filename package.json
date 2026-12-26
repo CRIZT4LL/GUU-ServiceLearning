@@ -15,9 +15,23 @@
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/forms.test.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "backend:dev": "node --watch --env-file-if-exists=.env --import tsx backend/src/server.ts",
+    "backend:typecheck": "tsc -p backend/tsconfig.json --noEmit",
+    "backend:build": "tsc -p backend/tsconfig.json",
+    "backend:start": "node --env-file-if-exists=.env backend/dist/server.js",
+    "backend:test": "node --import tsx --test backend/tests/api.test.mjs",
+    "backend:test:db": "node --env-file-if-exists=.env --import tsx --test backend/tests/postgres.test.mjs",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx backend/src/migrate.ts",
+    "admin:create-user": "node --env-file-if-exists=.env --import tsx backend/src/admin/auth/create-user.ts",
+    "backend:test:admin": "node --env-file-if-exists=.env --import tsx --test backend/tests/admin.postgres.test.mjs"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^10.3.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^7.9.0"
@@ -25,6 +39,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.15.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
@@ -32,6 +47,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^16.5.0",
     "prettier": "^3.6.0",
+    "tsx": "^4.23.16",
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.46.0",
     "vite": "^7.2.0"
